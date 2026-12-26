@@ -27,3 +27,22 @@ def test_signup_rejects_duplicate_email_with_different_casing():
 
     assert response.status_code == 400
     assert activities[activity]["participants"].count("case-test@mergington.edu") == 1
+
+
+def test_remove_participant_deletes_signed_up_student():
+    activity = "Programming Class"
+    email = "remove-test@mergington.edu"
+    client.post(f"/activities/{activity}/signup", params={"email": email})
+
+    response = client.delete(f"/activities/{activity}/participants", params={"email": email})
+
+    assert response.status_code == 200
+    assert email not in activities[activity]["participants"]
+
+
+def test_remove_participant_rejects_student_not_signed_up():
+    response = client.delete(
+        "/activities/Gym Class/participants", params={"email": "nobody@mergington.edu"}
+    )
+
+    assert response.status_code == 404
